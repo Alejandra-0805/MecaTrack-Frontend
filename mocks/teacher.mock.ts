@@ -1,0 +1,16 @@
+import type { Teacher } from "@/interfaces/teacher.interface";
+
+
+export const DEMO_TEACHER: Teacher = {
+  nombre: "Dr. Roberto Gómez",
+  correo: "roberto.gomez@instituto.edu.mx",
+  departamento: "Coordinación de Ingeniería en Mecatrónica",
+  rol: "Docente",
+  carrera: "Ingeniería en Mecatrónica",
+  alertasAbiertas: 5,
+  carga: [
+    { materia: "Sistemas Embebidos", grupo: "7° A", alumnos: 32 },
+    { materia: "Robótica Industrial", grupo: "7° B", alumnos: 28 },
+    { materia: "Cálculo Multivariable", grupo: "4° B", alumnos: 36 },
+  ],
+};

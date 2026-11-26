@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#C20008" />
+    <title>MecaTrack · Sin conexión</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F9FAFC; color: #0B0B1E;
+             font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 24px; }
+      .card { max-width: 380px; }
+      .logo { width: 56px; height: 56px; border-radius: 16px; background: #C20008; margin: 0 auto 20px; }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { color: #64748B; line-height: 1.5; margin: 0 0 20px; }
+      button { background: #C20008; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 700; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo"></div>
+      <h1>Sin conexión</h1>
+      <p>MecaTrack necesita internet para mostrar la información académica actualizada. Revisa tu conexión e inténtalo de nuevo.</p>
+      <button onclick="location.reload()">Reintentar</button>
+    </div>
+  </body>
+</html>
