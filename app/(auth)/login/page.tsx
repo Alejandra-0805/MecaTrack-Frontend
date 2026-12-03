@@ -1,12 +1,10 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, Mail, UserCog } from "lucide-react";
+import { ArrowRight, Lock, Mail } from "lucide-react";
 import AuthLayout, { AuthTabs } from "@/components/AuthLayout";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
-import type { UserRole } from "@/interfaces/auth.interface";
 import { useAppData } from "@/components/providers/AppDataProvider";
 import { ApiError } from "@/lib/api";
 import * as authService from "@/services/auth.service";
@@ -19,7 +17,6 @@ export default function LoginPage() {
   const { startSession } = useAppData();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole>("Docente");
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -33,7 +30,7 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      const session = await authService.login({ email: email.trim(), password, role });
+      const session = await authService.login({ email: email.trim(), password, role: "Docente" });
       startSession(session);
       router.push("/panel");
     } catch (err) {
@@ -70,14 +67,6 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
-        <Select
-          label="Rol / tipo de usuario"
-          icon={<UserCog size={16} />}
-          value={role}
-          onChange={(e) => setRole(e.target.value as UserRole)}
-          options={[{ value: "Docente", label: "Docente" }]}
-        />
-
         {submitError && (
           <p role="alert" className="rounded-xl bg-brand-tint px-4 py-3 text-[13px] font-medium text-bad">
             {submitError}
