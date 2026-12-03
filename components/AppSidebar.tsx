@@ -35,7 +35,6 @@ export default function AppSidebar() {
 
   return (
     <>
-      {/* Escritorio / tablet */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white px-4 py-5 print:hidden md:flex">
         <BrandMark className="px-2" />
 
@@ -64,7 +63,6 @@ export default function AppSidebar() {
         </LogoutButton>
       </aside>
 
-      {/* Móvil: barra inferior (mismo patrón que el proyecto anterior) */}
       <nav
         aria-label="Principal"
         className="safe-bottom print:hidden fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-white/95 px-1 pt-1.5 backdrop-blur md:hidden"

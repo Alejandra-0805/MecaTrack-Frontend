@@ -20,7 +20,6 @@ type Field = "matricula" | "nombre" | "u1" | "u2" | "u3" | "asistencia";
 interface StudentFormModalProps {
   open: boolean;
   onClose: () => void;
-  /** Si se pasa un alumno, el modal funciona en modo edición. */
   student?: Student | null;
   onSaved: (message: string) => void;
 }
@@ -28,7 +27,6 @@ interface StudentFormModalProps {
 const str = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
 const num = (s: string) => (s.trim() === "" ? null : Number(s));
 
-/** En modo API, una unidad ya capturada no se puede dejar vacía: el servidor no la borra y el promedio quedaría mal. */
 const keepCaptured = (value: string, previous: number | null | undefined) =>
   !USE_MOCKS && previous !== null && previous !== undefined && value.trim() === ""
     ? "Ya estaba capturada."
@@ -37,7 +35,6 @@ const keepCaptured = (value: string, previous: number | null | undefined) =>
 export default function StudentFormModal({ open, onClose, student, onSaved }: StudentFormModalProps) {
   const { activeCourse, addStudent, updateStudent } = useAppData();
   const editing = !!student;
-  // En modo API, el servidor solo permite cambiar calificaciones y asistencia.
   const identityLocked = editing && !USE_MOCKS;
 
   const [values, setValues] = useState({ matricula: "", nombre: "", u1: "", u2: "", u3: "", asistencia: "" });

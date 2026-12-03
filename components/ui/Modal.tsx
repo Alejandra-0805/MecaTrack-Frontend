@@ -9,7 +9,6 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   size?: "md" | "lg";
-  /** Evita cerrar con Esc / clic fuera mientras se guarda. */
   locked?: boolean;
 }
 

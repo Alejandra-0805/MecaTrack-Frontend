@@ -47,7 +47,6 @@ export default function IndicadoresPage() {
       ...rows.map((r) => [r.student.matricula, r.student.nombre, r.riesgo, r.promedio === null ? null : Math.round(r.promedio), r.student.asistencia, r.reprobadas]),
     ]);
     show("Reporte exportado como CSV.");
-    // Deja constancia en el servidor; si falla, el archivo ya se descargó.
     registerReport(null, "Indicadores de riesgo (CSV)").catch(() => undefined);
   };
 

@@ -1,4 +1,3 @@
-/** "Ana Sofía Hernández Cruz" → "AS". Toma la inicial de las dos primeras palabras. */
 export function initials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   return parts
@@ -7,7 +6,6 @@ export function initials(fullName: string): string {
     .join("");
 }
 
-/** Normaliza texto para comparar encabezados: sin acentos, mayúsculas y espacios simples. */
 export function normalizeText(value: unknown): string {
   return String(value ?? "")
     .normalize("NFD")

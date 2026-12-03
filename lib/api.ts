@@ -1,25 +1,9 @@
-/**
- * Cliente HTTP de MecaTrack para el backend Spring Boot (mecatrack-backend).
- *
- * - Todas las rutas y tipos salen del código del backend (controladores *Routing y DTO *Request/*Response).
- * - Los componentes NO escriben URLs: usan `api.<módulo>.<acción>()` desde los servicios.
- * - La URL base sale de NEXT_PUBLIC_API_URL (en desarrollo, si falta, usa http://localhost:8080).
- *
- * ⚠ El backend actual NO emite token ni valida sesión: no hay encabezado Authorization que enviar.
- *   Cuando se agregue autenticación (p. ej. JWT) solo hay que añadir el encabezado en `request()`.
- */
-
-/* ───────────────────────────── Configuración ───────────────────────────── */
-
-const DEV_DEFAULT = "http://localhost:8080"; // puerto por defecto de Spring Boot
+const DEV_DEFAULT = "http://localhost:8080";
 const RAW_BASE = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "production" ? "" : DEV_DEFAULT);
 export const API_BASE_URL = RAW_BASE.replace(/\/+$/, "");
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
-/* ─────────────────────────────── Errores ───────────────────────────────── */
-
-/** Cuerpo de error que devuelve GlobalExceptionHandler (record ErrorResponse). */
 export interface BackendErrorBody {
   status: number;
   error: string;
@@ -28,7 +12,6 @@ export interface BackendErrorBody {
 }
 
 export class ApiError extends Error {
-  /** Código HTTP. 0 = no hubo respuesta (sin conexión, CORS, tiempo agotado). */
   readonly status: number;
   readonly body?: BackendErrorBody;
 
@@ -44,19 +27,13 @@ export class ApiError extends Error {
   }
 }
 
-/* ───────────────────────────── Núcleo fetch ────────────────────────────── */
-
 type QueryValue = string | number | boolean | null | undefined;
 
 export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
-  /** Parámetros de query; los vacíos o nulos se omiten. */
   query?: Record<string, QueryValue>;
-  /** Cuerpo JSON. */
   json?: unknown;
-  /** Cuerpo multipart (no se fija Content-Type: el navegador agrega el boundary). */
   formData?: FormData;
-  /** Para cancelar desde el componente (p. ej. al desmontar). */
   signal?: AbortSignal;
   timeoutMs?: number;
 }
@@ -99,7 +76,7 @@ export async function apiRequest<T = void>(path: string, options: RequestOptions
     response = await fetch(buildUrl(path, query), { method, headers, body, signal: controller.signal });
   } catch (err) {
     if (err instanceof ApiError) throw err;
-    if (signal?.aborted) throw err; // cancelación pedida por quien llama: no es un error de red
+    if (signal?.aborted) throw err;
     throw new ApiError(
       0,
       timedOut
@@ -111,7 +88,6 @@ export async function apiRequest<T = void>(path: string, options: RequestOptions
     signal?.removeEventListener("abort", onExternalAbort);
   }
 
-  // Los endpoints `void` responden 201/204 sin cuerpo.
   const text = await response.text();
   let parsed: unknown;
   if (text) {
@@ -134,17 +110,12 @@ export async function apiRequest<T = void>(path: string, options: RequestOptions
   return parsed as T;
 }
 
-/* ───────────────────── Tipos del contrato (DTO del backend) ─────────────────────
- * BigDecimal → number · LocalDateTime → string ISO-8601 · record → interface.        */
-
 export type NivelRiesgo = "Alto" | "Medio" | "Bajo";
 
-// auth
 export interface LoginRequest { correoAcademico: string; password: string; rol?: string }
 export interface RegisterRequest { nombreCompleto: string; correoAcademico: string; departamento?: string; password: string; rol?: string }
 export interface AuthResponse { idUsuario: number; nombreCompleto: string; correoAcademico: string; departamento: string | null; rol: string; mensaje: string }
 
-// perfil
 export interface MateriaCargaResponse { idMateriaGrupo: number; nombreMateria: string; grupoSemestre: string; totalAlumnos: number }
 export interface PerfilResponse {
   idUsuario: number; nombreCompleto: string; correoAcademico: string; departamento: string | null; rol: string;
@@ -153,7 +124,6 @@ export interface PerfilResponse {
 }
 export interface UpdatePerfilRequest { nombreCompleto: string; correoAcademico: string; departamento?: string }
 
-// panel
 export interface DistribucionUnidadResponse { numeroUnidad: number; nombreTema: string; aprobados: number; regulares: number; reprobados: number }
 export interface UnidadReprobacionResponse { numeroUnidad: number; nombreTema: string; alumnosReprobados: number; porcentajeReprobacion: number }
 export interface AccionPrioritariaResponse { idAccion: number; titulo: string; descripcion: string; severidad: string; resuelta: boolean }
@@ -165,8 +135,6 @@ export interface PanelRendimientoResponse {
   accionesPrioritarias: AccionPrioritariaResponse[];
 }
 
-// alumnos
-/** Calificación por unidad: `null` = sin capturar (el backend devuelve unidad1..unidad6). */
 export type CalificacionUnidad = number | null;
 export interface AlumnoResumenResponse {
   idInscripcion: number; idAlumno: number; matricula: string; nombreCompleto: string; grupoSemestre: string;
@@ -184,7 +152,6 @@ export interface AlumnoFichaResponse {
   asistenciaPorcentaje: number; totalAsistencias: number; totalAusencias: number;
   recomendacionIntervencion: string; trayectoria: TrayectoriaSemestreResponse[];
 }
-/** Las unidades y la asistencia son opcionales en el backend (BigDecimal sin @NotNull). */
 export interface AddAlumnoManualRequest {
   matricula: string; nombreCompleto: string; idMateriaGrupo: number;
   unidad1?: CalificacionUnidad; unidad2?: CalificacionUnidad; unidad3?: CalificacionUnidad;
@@ -197,10 +164,8 @@ export interface UpdateCalificacionesRequest {
   asistenciaPorcentaje?: number | null;
 }
 export interface RegistrarSeguimientoRequest { idUsuarioDocente: number; tipoSeguimiento: string; notas: string }
-/** Valores aceptados por `?riesgo=` en GET /api/alumnos/grupo/{id}. */
 export type FiltroAlumnos = "Todos" | "En riesgo" | "Aprobados" | NivelRiesgo;
 
-// riesgos
 export interface FactorRiesgoResponse { factor: string; alumnosAfectados: number }
 export interface EvolucionAlertaSemanaResponse { semana: number; etiquetaSemana: string; riesgoAlto: number; riesgoMedio: number }
 export interface AlumnoAtencionResponse {
@@ -218,8 +183,6 @@ export interface SendAlertaRequest {
 }
 export interface RegistrarReporteRequest { idUsuario: number; idMateriaGrupo?: number; idAlumno?: number; tipoReporte: string }
 
-// importación
-/** Solo matrícula y nombre son obligatorios; el resto puede ir vacío (null). */
 export interface FilaImportacionRequest {
   matricula: string; nombreCompleto: string;
   unidad1?: CalificacionUnidad; unidad2?: CalificacionUnidad; unidad3?: CalificacionUnidad;
@@ -230,21 +193,17 @@ export interface PreviewImportacionResponse {
   nombreArchivo: string; formatoArchivo: "XLSX" | "CSV"; columnasDetectadas: string[];
   totalFilasValidas: number; advertencias: string[]; filas: FilaImportacionRequest[];
 }
-/** Con `idMateriaGrupo` se importa a ese grupo; sin él, `nombreMateria` + `grupoSemestre` buscan o CREAN el grupo. */
 export interface ConfirmarImportacionRequest {
   idUsuario: number; idMateriaGrupo?: number; nombreMateria?: string; grupoSemestre?: string; carrera?: string;
   numeroUnidades?: number; nombreArchivo: string; formatoArchivo: "XLSX" | "CSV"; filas: FilaImportacionRequest[];
 }
 
-// grupos
 export interface CrearGrupoRequest { idUsuario: number; nombreMateria: string; grupoSemestre: string; carrera?: string; numeroUnidades?: number }
 export interface GrupoResponse { idMateriaGrupo: number; nombreMateria: string; grupoSemestre: string; creado: boolean }
 export interface ImportacionResponse {
   idImportacion: number; idUsuario: number; idMateriaGrupo: number; nombreArchivo: string; formatoArchivo: string;
   estadoImportacion: string; registrosProcesados: number; fechaImportacion: string;
 }
-
-/* ───────────────────────── Endpoints tipados ─────────────────────────────── */
 
 export const api = {
   auth: {
@@ -288,10 +247,9 @@ export const api = {
   },
 
   importacion: {
-    /** El backend solo interpreta CSV con 6 columnas fijas; para .xlsx devuelve una advertencia y 0 filas. */
     preview: (archivo: File) => {
       const form = new FormData();
-      form.append("archivo", archivo); // nombre del @RequestParam
+      form.append("archivo", archivo);
       return apiRequest<PreviewImportacionResponse>("/api/importacion/preview", { method: "POST", formData: form, timeoutMs: 60_000 });
     },
     confirmar: (body: ConfirmarImportacionRequest) =>

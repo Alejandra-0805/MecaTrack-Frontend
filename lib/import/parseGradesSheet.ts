@@ -10,17 +10,6 @@ import type { Grade, ImportedStudent, UnitGrades } from "@/interfaces/student.in
 import { MAX_GRADE, MIN_GRADE } from "@/utils/academic";
 import { normalizeText } from "@/utils/formatters";
 
-/**
- * Convierte la matriz cruda de un acta de calificaciones (.xlsx / .csv) en alumnos.
- * Es una función pura: no toca archivos ni el DOM, así que se puede probar aparte.
- *
- * Formato esperado (según el acta de ejemplo "Mecatrónica-Inglés VI 7B"):
- *  - Bloque de datos del grupo arriba (PROGRAMA ACADÉMICO:, ASIGNATURA:, PERIODO:, GRUPO:, …).
- *  - Una fila de encabezados con MATRICULA y NOMBRE DEL ALUMNO.
- *  - Columnas C 1, C 2, C 3 (unidades), REC 1-3, CALIFICACIÓN, EXTRA y, opcionalmente, ASISTENCIA.
- *  - Columnas auxiliares a la derecha (fórmulas, conceptos) y filas de firmas: se ignoran.
- */
-
 export class ImportError extends Error {
   constructor(message: string) {
     super(message);
@@ -113,7 +102,6 @@ function readMeta(matrix: RawMatrix, headerRow: number): SheetMeta {
       if (!text.endsWith(":")) return;
       const key = META_LABELS[normalizeText(text.slice(0, -1))];
       if (!key) return;
-      // El valor es la siguiente celda con contenido; si antes aparece otra etiqueta, no hay valor.
       for (let k = c + 1; k < row.length; k++) {
         const next = cellText(row[k]);
         if (!next) continue;
@@ -141,7 +129,6 @@ export function parseGradesMatrix(matrix: RawMatrix): ParsedGradesSheet {
       columns.set(field, index);
       detected.push({ encabezado: text, campo: FIELD_LABELS[field].label, usado: FIELD_LABELS[field].used });
     } else if (!/^-?\d+([.,]\d+)?$/.test(text)) {
-      // Se omiten los valores puramente numéricos (resultados cacheados de fórmulas auxiliares).
       ignored.push(text);
     }
   });
@@ -172,7 +159,6 @@ export function parseGradesMatrix(matrix: RawMatrix): ParsedGradesSheet {
     const row = matrix[r] ?? [];
     const matriculaCell = col("matricula") !== undefined ? row[col("matricula")!] : null;
     const matricula = typeof matriculaCell === "number" ? String(Math.trunc(matriculaCell)) : cellText(matriculaCell);
-    // Filas sin matrícula (lista vacía, firmas, pies de página) no son alumnos.
     if (!/^\d{4,}$/.test(matricula)) continue;
 
     const rowNumber = r + 1;
@@ -203,7 +189,7 @@ export function parseGradesMatrix(matrix: RawMatrix): ParsedGradesSheet {
     if (col("asistencia") !== undefined) {
       const raw = toNumber(row[col("asistencia")!]);
       if (raw !== null) {
-        const pct = raw > 0 && raw <= 1 ? raw * 100 : raw; // acepta 0.88 o 88
+        const pct = raw > 0 && raw <= 1 ? raw * 100 : raw;
         if (pct >= 0 && pct <= 100) asistencia = Math.round(pct * 10) / 10;
         else problems.push({ fila: rowNumber, severidad: "advertencia", mensaje: `${who}: asistencia ${raw} fuera de 0-100; se dejó vacía.` });
       }

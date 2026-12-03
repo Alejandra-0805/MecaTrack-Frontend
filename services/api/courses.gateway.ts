@@ -15,7 +15,6 @@ const requireSession = (session: AuthSession | null): AuthSession => {
   return session;
 };
 
-/** Implementación contra el backend REST. */
 export const apiGateway: CoursesGateway = {
   async list(session) {
     if (!session) return [];
@@ -66,8 +65,6 @@ export const apiGateway: CoursesGateway = {
 
   async updateStudent(_course, student, input) {
     const [u1, u2, u3] = input.unidades;
-    // El servidor solo permite cambiar calificaciones y asistencia (no matrícula ni nombre).
-    // Recalcula promedio y riesgo con las unidades que recibe, así que se reenvían también las unidades 4 a 6.
     const [u4, u5, u6] = student.unidadesExtra ?? [null, null, null];
     await api.alumnos.updateCalificaciones(student.idInscripcion, {
       unidad1: u1,
@@ -92,7 +89,6 @@ export const apiGateway: CoursesGateway = {
     }
     const resp = await api.importacion.confirmar({
       idUsuario: user.idUsuario,
-      // Con destino se importa ahí; sin destino el servidor busca o crea la materia/grupo del archivo.
       ...(destino
         ? { idMateriaGrupo: requireGroupId(destino) }
         : { nombreMateria: asignatura!.trim(), grupoSemestre: grupo!.trim(), carrera: programa?.trim() || undefined }),

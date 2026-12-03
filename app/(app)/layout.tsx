@@ -8,7 +8,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <RequireSession>
       <div className="min-h-screen bg-surface">
         <AppSidebar />
-        {/* El sidebar es fijo (md+): el contenido se desplaza con un margen igual a su ancho. */}
         <div className="flex min-h-screen min-w-0 flex-col md:pl-64 print:pl-0">
           <Topbar />
           <main className="flex-1 px-4 pb-28 pt-6 sm:px-8 md:pb-10 md:pt-8">

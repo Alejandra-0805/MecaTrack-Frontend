@@ -1,4 +1,3 @@
-/** Descarga un CSV generado en el navegador (UTF-8 con BOM para que Excel respete los acentos). */
 export function downloadCsv(filename: string, rows: (string | number | null)[][]): void {
   const escape = (v: string | number | null) => {
     const s = v === null ? "" : String(v);

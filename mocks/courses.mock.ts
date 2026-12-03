@@ -1,8 +1,6 @@
 import type { Course } from "@/interfaces/course.interface";
 import type { Student } from "@/interfaces/student.interface";
 
-/* DATOS DE PRUEBA — tomados de las pantallas del PDF. Se reemplazarán por la API. */
-
 export const DEMO_STUDENTS: Student[] = [
   { idInscripcion: 1, matricula: "261001", nombre: "Valeria Mendoza Ruiz", asistencia: 97, unidades: [94, 94, 94] },
   { idInscripcion: 2, matricula: "261014", nombre: "Emiliano Torres Vega", asistencia: 92, unidades: [86, 86, 86] },
@@ -36,7 +34,6 @@ export const DEMO_COURSE: Course = {
   unitNames: ["Arquitecturas", "Comunicación serial", "RTOS"],
   students: DEMO_STUDENTS,
   origen: "demo",
-  // Resumen del grupo completo (32 alumnos) tal como lo muestra el PDF.
   resumenPrecalculado: {
     total: 32,
     promedio: 82.4,

@@ -80,7 +80,6 @@ export default function PanelPage() {
     );
   }
 
-  // Filtros enlazados: materia → grupo → periodo
   const uniq = (xs: string[]) => Array.from(new Set(xs));
   const sameMateria = courses.filter((c) => c.materia === activeCourse.materia);
   const sameGrupo = sameMateria.filter((c) => c.grupo === activeCourse.grupo);

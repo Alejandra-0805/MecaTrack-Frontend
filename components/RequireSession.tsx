@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useAppData } from "@/components/providers/AppDataProvider";
 import { USE_MOCKS } from "@/lib/config";
 
-/** Sin sesión (modo API) manda al login. En modo demo la navegación es libre. */
 export default function RequireSession({ children }: { children: ReactNode }) {
   const { ready, session } = useAppData();
   const router = useRouter();

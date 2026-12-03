@@ -12,7 +12,6 @@ interface CourseFormModalProps {
   onSaved: (message: string) => void;
 }
 
-/** Alta de una materia/grupo (p. ej. «Cálculo de varias variables · 4° B»). */
 export default function CourseFormModal({ open, onClose, onSaved }: CourseFormModalProps) {
   const { createCourse } = useAppData();
   const [materia, setMateria] = useState("");

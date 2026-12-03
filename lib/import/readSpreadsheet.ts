@@ -1,10 +1,9 @@
 import type { RawMatrix } from "@/interfaces/import.interface";
 import { ImportError } from "./parseGradesSheet";
 
-export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export const ACCEPTED_EXTENSIONS = [".xlsx", ".csv"] as const;
 
-/** Lee un archivo del usuario y lo convierte en una matriz de celdas. Solo corre en el navegador. */
 export async function readFileToMatrix(file: File): Promise<RawMatrix> {
   const name = file.name.toLowerCase();
 

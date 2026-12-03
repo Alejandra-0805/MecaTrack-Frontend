@@ -14,7 +14,6 @@ interface FollowUpModalProps {
   onSaved: (message: string) => void;
 }
 
-/** Registro de seguimiento: el backend exige un tipo y unas notas (ambos obligatorios). */
 export default function FollowUpModal({ open, student, onClose, onSaved }: FollowUpModalProps) {
   const { registerFollowUp } = useAppData();
   const [tipo, setTipo] = useState("");

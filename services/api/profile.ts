@@ -2,7 +2,6 @@ import { api, PerfilResponse } from "@/lib/api";
 import type { Teacher } from "@/interfaces/teacher.interface";
 import { mapTeacher } from "../mappers";
 
-/** El perfil se pide al iniciar tanto para el docente como para la lista de grupos: se comparte la petición. */
 const inflight = new Map<number, { at: number; promise: Promise<PerfilResponse> }>();
 
 export function fetchPerfil(idUsuario: number): Promise<PerfilResponse> {

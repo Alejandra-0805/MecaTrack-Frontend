@@ -11,15 +11,12 @@ import * as profileService from "@/services/profile.service";
 import { clearSession, loadSession, saveSession } from "@/services/session.service";
 
 interface AppDataContextValue {
-  /** `true` cuando ya se revisó si hay una sesión guardada (evita parpadeos al recargar). */
   ready: boolean;
   session: AuthSession | null;
   startSession: (session: AuthSession) => void;
   logout: () => void;
 
-  /** Carga inicial del perfil y la lista de grupos. */
   loading: boolean;
-  /** Carga de alumnos/resúmenes del grupo activo. */
   courseLoading: boolean;
   loadError: string | null;
   courses: Course[];
@@ -40,10 +37,6 @@ interface AppDataContextValue {
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
-/**
- * Estado compartido de la app. Toda lectura/escritura pasa por `services/` (demo o backend).
- * En modo API los datos se piden por grupo: la lista trae «cascarones» y `loadDetails` los completa.
- */
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<AuthSession | null>(null);
@@ -54,7 +47,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [teacher, setTeacher] = useState<Teacher | null>(null);
 
-  // 1) Recupera la sesión guardada (solo en el navegador).
   useEffect(() => {
     setSession(loadSession());
     setReady(true);
@@ -62,7 +54,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const hasAccess = USE_MOCKS || !!session;
 
-  // 2) Perfil + grupos del docente.
   useEffect(() => {
     if (!ready) return;
     if (!hasAccess) {
@@ -96,7 +87,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const activeKey = activeCourse?.id ?? null;
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
 
-  // 3) Alumnos y resúmenes del grupo activo.
   const hydrate = useCallback(async (course: Course) => {
     setCourseLoading(true);
     try {
@@ -115,7 +105,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     if (activeCourse && activeKey !== hydratedKey) void hydrate(activeCourse);
   }, [activeCourse, activeKey, hydratedKey, hydrate]);
 
-  /** Vuelve a pedir lista y detalle del grupo (tras guardar cambios). */
   const refresh = useCallback(
     async (preferId?: string) => {
       const list = await coursesService.list(session);

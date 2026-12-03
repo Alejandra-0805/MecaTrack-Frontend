@@ -6,15 +6,10 @@ import { buildRecommendation } from "@/utils/analytics";
 import { riskLevel, studentAverage } from "@/utils/academic";
 import { clone, delay } from "@/utils/async";
 
-/**
- * MODO DEMO (NEXT_PUBLIC_USE_MOCKS=true): datos en memoria; se pierden al recargar.
- * Cumple el mismo contrato que el backend (`CoursesGateway`).
- */
 let courses: Course[] = [clone(DEMO_COURSE)];
 
 const nextId = (list: Student[]) => list.reduce((max, s) => Math.max(max, s.idInscripcion), 0) + 1;
 
-/** Al modificar alumnos, los resúmenes precalculados dejan de ser válidos. */
 function touch(course: Course): Course {
   return { ...course, resumenPrecalculado: undefined, riesgoPrecalculado: undefined };
 }
@@ -128,7 +123,7 @@ export const mockGateway: CoursesGateway = {
   },
 
   async sendAlert() {
-    await delay(300); // demo: no se guarda nada
+    await delay(300);
   },
   async registerFollowUp() {
     await delay(300);

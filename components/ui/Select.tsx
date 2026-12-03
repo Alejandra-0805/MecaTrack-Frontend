@@ -12,7 +12,6 @@ interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "chi
   options: SelectOption[];
   icon?: ReactNode;
   error?: string;
-  /** "filter" = etiqueta pequeña en mayúsculas y fondo gris (barra de filtros del Panel). */
   variant?: "default" | "filter";
 }
 

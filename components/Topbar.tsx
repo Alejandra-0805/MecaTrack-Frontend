@@ -29,7 +29,6 @@ export default function Topbar() {
 
   return (
     <header className="safe-top print:hidden sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 sm:h-20 sm:px-8">
-      {/* Móvil: marca; desde md: contexto del programa */}
       <BrandMark className="md:hidden [&_p:first-child]:text-[15px]" />
       <div className="hidden md:block">
         <p className="text-[15px] font-extrabold tracking-tight text-ink">{activeCourse?.programa ?? teacher?.carrera ?? "MecaTrack"}</p>

@@ -19,11 +19,9 @@ export interface PriorityAction {
 export interface DashboardSummary {
   total: number;
   promedio: number | null;
-  /** Comparación con el periodo anterior. `null` si no hay datos para comparar. */
   tendencia: string | null;
   enRiesgo: number;
   favorables: number;
-  /** Porcentajes de la dona «Proporción del estatus del grupo». */
   estatus: { enRegla: number; enRiesgo: number; reprobados: number };
   porUnidad: UnitDistribution[];
   reprobacionPorUnidad: { etiqueta: string; porcentaje: number }[];

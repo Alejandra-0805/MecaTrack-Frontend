@@ -42,7 +42,6 @@ export default function StudentDetailPage() {
     return () => {
       cancelled = true;
     };
-    // getStudentDetail cambia de identidad en cada render del proveedor; solo importa el alumno y el grupo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, activeCourse?.id, loading]);
 
@@ -66,7 +65,6 @@ export default function StudentDetailPage() {
     );
   }
 
-  // Alumno de la lista (trae idAlumno y los datos que necesitan alertas y seguimiento).
   const student: Student | undefined = activeCourse?.students.find((s) => s.idInscripcion === id);
 
   const doSendAlert = async () => {
@@ -86,7 +84,6 @@ export default function StudentDetailPage() {
     try {
       await registerReport(student ?? null, "Ficha de alumno (PDF)");
     } catch {
-      /* el reporte se imprime aunque no se pueda registrar */
     }
     window.print();
   };

@@ -9,11 +9,8 @@ interface Row {
 
 interface HorizontalBarChartProps {
   data: Row[];
-  /** "%" para porcentajes, "" para conteos. */
   suffix?: string;
-  /** Alto por fila (px). */
   rowHeight?: number;
-  /** Máximo mínimo del eje (4 para conteos pequeños). */
   minMax?: number;
   ariaLabel: string;
 }

@@ -13,7 +13,6 @@ import { PASSING_GRADE, formatAverage, studentAverage } from "@/utils/academic";
 import { pluralize } from "@/utils/formatters";
 
 const STEPS = ["1. Archivo", "2. Columnas", "3. Confirmar"];
-/** Valor especial del selector: crear la materia/grupo que indica el archivo. */
 const NEW_GROUP = "__nuevo__";
 
 interface ImportWizardProps {
@@ -61,10 +60,8 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
   const fileGrupo = parsed?.meta.grupo?.trim();
   const canCreate = !!fileMateria && !!fileGrupo;
 
-  // Modo API: por defecto se usa el grupo que coincide con el archivo; si no existe, se crea al confirmar.
   useEffect(() => {
     if (!parsed || USE_MOCKS) return;
-    // Se comparan sin acentos, espacios ni símbolos: «7° B» y «7B» son el mismo grupo.
     const norm = (v?: string) =>
       (v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const sameGroup = (c: { materia: string; grupo: string }) => {
@@ -107,7 +104,6 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
 
   return (
     <div>
-      {/* Pasos */}
       <ol className="mb-5 grid grid-cols-3 gap-2" aria-label="Pasos de la importación">
         {STEPS.map((label, i) => (
           <li
@@ -122,7 +118,6 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         ))}
       </ol>
 
-      {/* Paso 1 */}
       {step === 0 && (
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -164,7 +159,6 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         </div>
       )}
 
-      {/* Paso 2 */}
       {step === 1 && parsed && (
         <div className="space-y-4">
           <div className="rounded-xl border border-line p-4">
@@ -210,7 +204,6 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         </div>
       )}
 
-      {/* Paso 3 */}
       {step === 2 && parsed && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
@@ -274,7 +267,6 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         </div>
       )}
 
-      {/* Avisos del archivo */}
       {parsed && parsed.problemas.length > 0 && step > 0 && (
         <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-[12px] text-amber-800">
           <p className="mb-1 flex items-center gap-1.5 font-bold"><TriangleAlert size={14} /> {pluralize(parsed.problemas.length, "aviso", "avisos")}</p>

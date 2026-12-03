@@ -2,7 +2,6 @@ import type { Teacher } from "@/interfaces/teacher.interface";
 import { DEMO_TEACHER } from "@/mocks/teacher.mock";
 import { clone, delay } from "@/utils/async";
 
-/** MODO DEMO: perfil en memoria. */
 let teacher: Teacher = clone(DEMO_TEACHER);
 
 export async function getTeacher(_idUsuario: number): Promise<Teacher> {

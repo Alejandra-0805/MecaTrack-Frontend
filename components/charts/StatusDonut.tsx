@@ -3,9 +3,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { CHART } from "./colors";
 
 interface StatusDonutProps {
-  /** Total de alumnos (centro de la dona). */
   total: number;
-  /** Porcentajes (0-100) de cada estatus. */
   enRegla: number;
   enRiesgo: number;
   reprobados: number;

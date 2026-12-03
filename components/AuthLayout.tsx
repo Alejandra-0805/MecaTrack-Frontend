@@ -8,12 +8,9 @@ const STATS = [
   { value: "5", label: "Alertas abiertas" },
 ];
 
-
-/** Pantalla dividida: panel institucional rojo + formulario (login y registro). */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-surface">
-      {/* Panel institucional */}
       <aside className="relative hidden w-[52.5%] flex-col bg-brand px-12 py-12 text-white lg:flex xl:px-20">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand">
@@ -58,10 +55,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Formulario */}
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-[460px]">
-          {/* Marca en móvil/tablet (el panel rojo se oculta) */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white">
               <GraduationCap size={22} />
@@ -80,7 +75,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Pestañas Iniciar sesión / Crear cuenta. */
 export function AuthTabs({ active }: { active: "login" | "register" }) {
   const base = "flex h-10 flex-1 items-center justify-center rounded-lg text-sm font-bold transition-colors";
   return (

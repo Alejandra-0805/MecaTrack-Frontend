@@ -15,7 +15,6 @@ import type { RiskLevel, Student } from "@/interfaces/student.interface";
 import type { Teacher } from "@/interfaces/teacher.interface";
 import { normalizeText } from "@/utils/formatters";
 
-/* Conversión de las respuestas del backend (DTO) a los modelos que usa la interfaz. */
 
 export function toRiskLevel(nivel: string | null | undefined): RiskLevel {
   const n = normalizeText(nivel);
@@ -27,10 +26,6 @@ export const toNivelRiesgo = (level: RiskLevel) => (level === "alto" ? "Alto" : 
   | "Medio"
   | "Bajo";
 
-/**
- * La severidad de una acción es texto libre en la base de datos y su vocabulario no está documentado.
- * Se interpreta de forma tolerante; lo desconocido se muestra como informativo (verde).
- */
 export function toSeverity(severidad: string | null | undefined): ActionSeverity {
   const s = normalizeText(severidad);
   if (/ALT|CRIT|ROJ|DANGER|BAD|URGEN/.test(s)) return "bad";
@@ -59,7 +54,7 @@ export function mapPanel(r: PanelRendimientoResponse): DashboardSummary {
   return {
     total: r.totalAlumnos,
     promedio: r.promedioGeneral,
-    tendencia: null, // el backend no entrega la comparación con el periodo anterior
+    tendencia: null,
     enRiesgo: r.alumnosEnRiesgo,
     favorables: r.regularesDestacados,
     estatus: { enRegla: r.porcentajeEnRegla, enRiesgo: r.porcentajeEnRiesgo, reprobados: r.porcentajeReprobados },

@@ -1,6 +1,5 @@
 import type { Teacher } from "@/interfaces/teacher.interface";
 
-/* DATOS DE PRUEBA — se reemplazarán por la API. */
 export const DEMO_TEACHER: Teacher = {
   idUsuario: 0,
   nombre: "Dr. Roberto Gómez",

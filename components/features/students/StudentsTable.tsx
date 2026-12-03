@@ -26,7 +26,6 @@ const sub = (s: Student, grupo: string) => `${grupo} · ${s.asistencia === null 
 export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProps) {
   return (
     <>
-      {/* Escritorio / tablet */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[720px] text-left">
           <thead>
@@ -73,7 +72,6 @@ export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProp
         </table>
       </div>
 
-      {/* Móvil: tarjetas */}
       <ul className="divide-y divide-line/70 border-t border-line md:hidden">
         {rows.map(({ student, promedio, reprobadas, riesgo }) => (
           <li key={student.idInscripcion} className="space-y-3 px-4 py-4">

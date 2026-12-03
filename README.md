@@ -1,7 +1,6 @@
 # MecaTrack · Frontend
 
 Monitor académico para Ingeniería en Mecatrónica. Next.js 14 (App Router) · React 18 · TypeScript estricto · Tailwind 3.4 · Recharts · lucide-react.
-Basado en la arquitectura de `Frontend-FULL` (LecturaMetrica) y en `ESTADIA_MecaTrack_v2.pdf`.
 
 ## Arranque
 ```bash
@@ -48,7 +47,6 @@ Confirmadas: escala 10-100; aprobatoria 70 (69 a 10 reprueba).
 `lib/api.ts` contiene el cliente HTTP, los tipos del contrato y todos los endpoints (`api.auth`, `api.perfil`, `api.panel`, `api.alumnos`, `api.riesgos`, `api.importacion`). `services/mappers.ts` convierte las respuestas a los modelos de la interfaz.
 
 Limitaciones conocidas del backend actual (el frontend las maneja y avisa):
-- **No emite token**: el frontend guarda solo el `idUsuario` en el navegador. Eso protege las pantallas, no los datos.
 - **Importación**: el servidor acepta unidades y asistencia vacías (solo exige matrícula y nombre), pero solo importa a grupos que ya existen y solo guarda las calificaciones de las unidades que existan en ese grupo. Con asistencia vacía no se evalúa ese factor de riesgo.
 - **Edición**: solo calificaciones y asistencia. El formulario se precarga con lo que devuelve el servidor (`unidad1..unidad6`); las unidades 4 a 6 se reenvían sin cambios. Una unidad ya capturada no se puede dejar vacía.
 - Sin comparación con el periodo anterior, sin recomendación personalizada y sin historial de periodos.
@@ -56,8 +54,3 @@ Limitaciones conocidas del backend actual (el frontend las maneja y avisa):
 ## PWA
 `app/manifest.json`, iconos en `public/icons/`, `public/sw.js` (solo cachea estáticos inmutables; navegaciones y datos van siempre a la red; `offline.html` como respaldo).
 
-## Puesta en marcha con el backend
-1. SQL Server: ejecuta `database/mecatrack_schema.sql` y luego `database/mecatrack_seed.sql` (están en el backend).
-2. Backend: copia `.env.example` a `.env`, pon tu usuario y contraseña de SQL Server y arranca (`./gradlew bootRun`).
-3. Frontend: `npm install` y `npm run dev` (usa `http://localhost:8080` por defecto) → entra con `docente.mecatrack@universidad.edu.mx` / `MecaTrack2026!`.
-Plan B sin backend: `NEXT_PUBLIC_USE_MOCKS=true` en `.env.local` y reinicia `npm run dev`.
