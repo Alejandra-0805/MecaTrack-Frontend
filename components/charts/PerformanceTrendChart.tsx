@@ -2,9 +2,9 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AXIS_TICK, CHART } from "./colors";
 
-
-export default function PerformanceTrendChart({ values }: { values: number[] }) {
-  const data = values.map((v, i) => ({ semestre: `${i + 1}°`, promedio: v }));
+/** Promedio general por semestre. */
+export default function PerformanceTrendChart({ points }: { points: { semestre: number; promedio: number }[] }) {
+  const data = points.map((p) => ({ semestre: `${p.semestre}°`, promedio: p.promedio }));
   const summary = data.map((d) => `${d.semestre}: ${d.promedio}`).join(", ");
 
   return (

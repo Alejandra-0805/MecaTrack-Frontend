@@ -12,7 +12,7 @@ const TONE_TEXT: Record<Tone, string> = {
 
 interface StatCardProps {
   icon: ReactNode;
-  
+  /** Clases de fondo y color del icono, p. ej. "bg-emerald-50 text-ok". */
   iconClassName: string;
   label: string;
   value: ReactNode;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
+import LogoutButton from "@/components/LogoutButton";
 import { BrandMark } from "@/components/AppSidebar";
 import { useAppData } from "@/components/providers/AppDataProvider";
 
@@ -28,7 +29,7 @@ export default function Topbar() {
 
   return (
     <header className="safe-top print:hidden sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4 sm:h-20 sm:px-8">
-      {}
+      {/* Móvil: marca; desde md: contexto del programa */}
       <BrandMark className="md:hidden [&_p:first-child]:text-[15px]" />
       <div className="hidden md:block">
         <p className="text-[15px] font-extrabold tracking-tight text-ink">{activeCourse?.programa ?? teacher?.carrera ?? "MecaTrack"}</p>
@@ -64,13 +65,12 @@ export default function Topbar() {
             >
               <User size={16} /> Mi perfil
             </Link>
-            <Link
-              role="menuitem"
-              href="/login"
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            <LogoutButton
+              onDone={() => setOpen(false)}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               <LogOut size={16} /> Cerrar sesión
-            </Link>
+            </LogoutButton>
           </div>
         )}
       </div>

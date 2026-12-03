@@ -1,16 +1,7 @@
-import type { AuthSession, LoginCredentials, RegisterPayload } from "@/interfaces/auth.interface";
-import { delay } from "@/utils/async";
+import { USE_MOCKS } from "@/lib/config";
+import * as apiAuth from "./api/auth";
+import * as mockAuth from "./mock/auth";
 
-
-
-
-
-export async function login(credentials: LoginCredentials): Promise<AuthSession> {
-  await delay();
-  return { nombre: "Dr. Roberto Gómez", email: credentials.email, role: credentials.role };
-}
-
-export async function register(payload: RegisterPayload): Promise<AuthSession> {
-  await delay();
-  return { nombre: payload.nombre, email: payload.email, role: "Docente" };
-}
+const impl = USE_MOCKS ? mockAuth : apiAuth;
+export const login = impl.login;
+export const register = impl.register;

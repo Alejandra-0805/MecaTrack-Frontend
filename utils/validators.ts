@@ -23,7 +23,7 @@ export function validateMatricula(value: string): string | undefined {
   if (!/^\d{4,12}$/.test(value.trim())) return "Usa solo números (4 a 12 dígitos).";
 }
 
-
+/** Calificación opcional: vacío = sin capturar. Escala 10-100. */
 export function validateGrade(value: string): string | undefined {
   if (value.trim() === "") return;
   const n = Number(value);

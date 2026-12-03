@@ -26,7 +26,7 @@ export function unitName(course: Pick<Course, "unitNames">, index: number): stri
   return name ? `Unidad ${index + 1} · ${name}` : `Unidad ${index + 1}`;
 }
 
-
+/** Resumen del Panel general. Usa el resumen precalculado (backend/demo) si existe; si no, lo calcula. */
 export function buildDashboardSummary(course: Course): DashboardSummary {
   if (course.resumenPrecalculado) return course.resumenPrecalculado;
 
@@ -100,7 +100,11 @@ export function buildDashboardSummary(course: Course): DashboardSummary {
     tendencia: null,
     enRiesgo,
     favorables: enRegla,
-    reprobados,
+    estatus: {
+      enRegla: percent(enRegla, total),
+      enRiesgo: percent(enRiesgo, total),
+      reprobados: percent(reprobados, total),
+    },
     porUnidad,
     reprobacionPorUnidad,
     acciones,
@@ -143,7 +147,7 @@ export function buildRiskSummary(students: Student[]): RiskSummary {
   };
 }
 
-
+/** Texto de la "Recomendación de intervención" de la ficha. `null` si no hay nada que recomendar. */
 export function buildRecommendation(student: Student, course: Course): string | null {
   const failedIdx = student.unidades
     .map((g, i) => (g !== null && g < PASSING_GRADE ? i : -1))
@@ -164,4 +168,12 @@ export function buildRecommendation(student: Student, course: Course): string | 
   if (lowAttendance) parts.push(`tiene asistencia por debajo del ${CRITICAL_ATTENDANCE}%`);
 
   return `el alumno ${parts.join(" y ")}. Se recomienda canalización a Tutoría de Mecatrónica.`;
+}
+
+/** Factor que se envía en una alerta de riesgo (el backend exige `factorPrincipal`). */
+export function mainRiskFactor(student: Student): string {
+  if (failedUnits(student) > 0) return "Unidades reprobadas";
+  if (isCriticalAttendance(student)) return "Asistencia crítica";
+  if (hasDecliningTrend(student)) return "Tendencia descendente";
+  return "Calificación baja";
 }

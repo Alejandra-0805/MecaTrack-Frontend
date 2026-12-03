@@ -1,24 +1,28 @@
 "use client";
-import { DragEvent, useRef, useState } from "react";
+import { DragEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, FileSpreadsheet, TriangleAlert, Upload } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useAppData } from "@/components/providers/AppDataProvider";
 import type { ParsedGradesSheet } from "@/interfaces/import.interface";
-import type { Course } from "@/interfaces/course.interface";
+import Select from "@/components/ui/Select";
+import { USE_MOCKS } from "@/lib/config";
+import { buildImportPlan } from "@/lib/import/serverRules";
 import { ImportError, parseGradesMatrix } from "@/lib/import/parseGradesSheet";
 import { readFileToMatrix } from "@/lib/import/readSpreadsheet";
 import { PASSING_GRADE, formatAverage, studentAverage } from "@/utils/academic";
 import { pluralize } from "@/utils/formatters";
 
 const STEPS = ["1. Archivo", "2. Columnas", "3. Confirmar"];
+/** Valor especial del selector: crear la materia/grupo que indica el archivo. */
+const NEW_GROUP = "__nuevo__";
 
 interface ImportWizardProps {
   onCancel: () => void;
-  onImported: (course: Course) => void;
+  onImported: () => void;
 }
 
 export default function ImportWizard({ onCancel, onImported }: ImportWizardProps) {
-  const { importCourse } = useAppData();
+  const { importFile, courses, activeCourse } = useAppData();
   const inputRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -27,6 +31,7 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [destinoId, setDestinoId] = useState<string>("");
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -52,14 +57,44 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
     void handleFile(e.dataTransfer.files?.[0]);
   };
 
+  const fileMateria = parsed?.meta.asignatura?.trim();
+  const fileGrupo = parsed?.meta.grupo?.trim();
+  const canCreate = !!fileMateria && !!fileGrupo;
+
+  // Modo API: por defecto se usa el grupo que coincide con el archivo; si no existe, se crea al confirmar.
+  useEffect(() => {
+    if (!parsed || USE_MOCKS) return;
+    // Se comparan sin acentos, espacios ni símbolos: «7° B» y «7B» son el mismo grupo.
+    const norm = (v?: string) =>
+      (v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const sameGroup = (c: { materia: string; grupo: string }) => {
+      const m = norm(c.materia);
+      const a = norm(parsed.meta.asignatura);
+      return norm(c.grupo) === norm(parsed.meta.grupo) && !!a && (m.includes(a) || a.includes(m));
+    };
+    const match = courses.find(sameGroup);
+    const fallback = canCreate ? NEW_GROUP : (activeCourse ?? courses[0])?.id ?? "";
+    setDestinoId(match?.id ?? fallback);
+  }, [parsed, courses, activeCourse, canCreate]);
+
+  const destinoOptions = [
+    ...(canCreate ? [{ value: NEW_GROUP, label: `➕ Crear «${fileMateria} · ${fileGrupo}»` }] : []),
+    ...courses.map((c) => ({ value: c.id, label: `${c.materia} · ${c.grupo}` })),
+  ];
+  const creating = destinoId === NEW_GROUP;
+
+  const plan = parsed ? buildImportPlan(parsed.alumnos) : null;
+  const apiBlocked = !USE_MOCKS && !!parsed && (!plan || plan.filas.length === 0 || !destinoId || (creating && !canCreate));
+
   const confirm = async () => {
-    if (!parsed) return;
+    if (!parsed || !fileName) return;
     setSaving(true);
     setError(null);
     try {
-      onImported(await importCourse(parsed));
-    } catch {
-      setError("No se pudo completar la importación. Inténtalo de nuevo.");
+      await importFile({ parsed, fileName, destino: creating ? undefined : courses.find((c) => c.id === destinoId) });
+      onImported();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo completar la importación. Inténtalo de nuevo.");
       setSaving(false);
     }
   };
@@ -67,12 +102,12 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
   const averages = parsed?.alumnos.map(studentAverage).filter((a): a is number => a !== null) ?? [];
   const groupAverage = averages.length ? averages.reduce((s, a) => s + a, 0) / averages.length : null;
   const failing = averages.filter((a) => a < PASSING_GRADE).length;
-  const canContinue = !!parsed && !reading;
+  const canContinue = !!parsed && !reading && !(step === 2 && apiBlocked);
   const primaryLabel = step === 2 || !parsed ? "Confirmar importación" : "Continuar";
 
   return (
     <div>
-      {}
+      {/* Pasos */}
       <ol className="mb-5 grid grid-cols-3 gap-2" aria-label="Pasos de la importación">
         {STEPS.map((label, i) => (
           <li
@@ -87,7 +122,7 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         ))}
       </ol>
 
-      {}
+      {/* Paso 1 */}
       {step === 0 && (
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -129,7 +164,7 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         </div>
       )}
 
-      {}
+      {/* Paso 2 */}
       {step === 1 && parsed && (
         <div className="space-y-4">
           <div className="rounded-xl border border-line p-4">
@@ -175,7 +210,7 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
         </div>
       )}
 
-      {}
+      {/* Paso 3 */}
       {step === 2 && parsed && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
@@ -190,14 +225,56 @@ export default function ImportWizard({ onCancel, onImported }: ImportWizardProps
               </div>
             ))}
           </div>
-          <p className="text-[13px] text-slate-600">
-            Se creará (o actualizará) el grupo <b>{parsed.meta.asignatura ?? "sin asignatura"} · {parsed.meta.grupo ?? "sin grupo"}</b>
-            {parsed.meta.periodo ? <> del periodo <b>{parsed.meta.periodo}</b></> : null}. Si ya existe un grupo igual, sus alumnos se reemplazan.
-          </p>
+          {USE_MOCKS ? (
+            <p className="text-[13px] text-slate-600">
+              Se creará (o actualizará) el grupo <b>{parsed.meta.asignatura ?? "sin asignatura"} · {parsed.meta.grupo ?? "sin grupo"}</b>
+              {parsed.meta.periodo ? <> del periodo <b>{parsed.meta.periodo}</b></> : null}. Si ya existe un grupo igual, sus alumnos se reemplazan.
+            </p>
+          ) : (
+            <>
+              <Select
+                label="Grupo destino"
+                value={destinoId}
+                onChange={(e) => setDestinoId(e.target.value)}
+                options={destinoOptions}
+              />
+              <p className="text-[12px] text-slate-500">
+                El archivo indica: <b>{parsed.meta.asignatura ?? "sin asignatura"} · {parsed.meta.grupo ?? "sin grupo"}</b>.{" "}
+                {creating
+                  ? "Esa materia aún no existe: se creará automáticamente al confirmar."
+                  : canCreate
+                    ? "Puedes importarlo a un grupo existente o crear uno nuevo con los datos del archivo."
+                    : "El archivo no indica materia y grupo, elige un grupo existente."}
+              </p>
+              {plan && plan.omitidos.length > 0 && (
+                <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-[12px] text-amber-800">
+                  {pluralize(plan.omitidos.length, "alumno no trae", "alumnos no traen")} matrícula o nombre y no se importará.
+                </p>
+              )}
+              {plan && (plan.sinAsistencia > 0 || plan.sinCalificaciones > 0) && (
+                <div role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-[12px] text-amber-800">
+                  <p className="font-bold">Datos faltantes</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                    {plan.sinAsistencia > 0 && (
+                      <li>
+                        {pluralize(plan.sinAsistencia, "alumno no trae", "alumnos no traen")} asistencia: no se evaluará ese factor de riesgo
+                        hasta que la captures (se mostrará 0 %).
+                      </li>
+                    )}
+                    {plan.sinCalificaciones > 0 && (
+                      <li>
+                        {pluralize(plan.sinCalificaciones, "alumno no trae", "alumnos no traen")} ninguna calificación: quedarán con promedio 0.
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
 
-      {}
+      {/* Avisos del archivo */}
       {parsed && parsed.problemas.length > 0 && step > 0 && (
         <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-[12px] text-amber-800">
           <p className="mb-1 flex items-center gap-1.5 font-bold"><TriangleAlert size={14} /> {pluralize(parsed.problemas.length, "aviso", "avisos")}</p>

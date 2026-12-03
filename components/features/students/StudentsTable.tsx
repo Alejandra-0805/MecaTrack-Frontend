@@ -26,7 +26,7 @@ const sub = (s: Student, grupo: string) => `${grupo} · ${s.asistencia === null 
 export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProps) {
   return (
     <>
-      {}
+      {/* Escritorio / tablet */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[720px] text-left">
           <thead>
@@ -41,7 +41,7 @@ export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProp
           </thead>
           <tbody className="divide-y divide-line/70">
             {rows.map(({ student, promedio, reprobadas, riesgo }) => (
-              <tr key={student.matricula} className="hover:bg-slate-50/60">
+              <tr key={student.idInscripcion} className="hover:bg-slate-50/60">
                 <td className="px-6 py-4 text-[13px] font-bold text-slate-500">{student.matricula}</td>
                 <td className="px-3 py-4">
                   <p className="text-[13px] font-extrabold text-ink">{student.nombre}</p>
@@ -60,7 +60,7 @@ export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProp
                       <Pencil size={12} /> Editar
                     </button>
                     <Link
-                      href={`/alumnos/${student.matricula}`}
+                      href={`/alumnos/${student.idInscripcion}`}
                       className="inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-brand-tint px-3 text-[11px] font-bold text-brand hover:bg-brand-soft"
                     >
                       Ver ficha
@@ -73,10 +73,10 @@ export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProp
         </table>
       </div>
 
-      {}
+      {/* Móvil: tarjetas */}
       <ul className="divide-y divide-line/70 border-t border-line md:hidden">
         {rows.map(({ student, promedio, reprobadas, riesgo }) => (
-          <li key={student.matricula} className="space-y-3 px-4 py-4">
+          <li key={student.idInscripcion} className="space-y-3 px-4 py-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-extrabold text-ink">{student.nombre}</p>
@@ -97,7 +97,7 @@ export default function StudentsTable({ rows, grupo, onEdit }: StudentsTableProp
                 >
                   <Pencil size={12} /> Editar
                 </button>
-                <Link href={`/alumnos/${student.matricula}`} className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-brand-tint px-3 text-[11px] font-bold text-brand">
+                <Link href={`/alumnos/${student.idInscripcion}`} className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-brand-tint px-3 text-[11px] font-bold text-brand">
                   Ver ficha
                 </Link>
               </div>

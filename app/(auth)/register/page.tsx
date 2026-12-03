@@ -6,6 +6,7 @@ import AuthLayout, { AuthTabs } from "@/components/AuthLayout";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { useAppData } from "@/components/providers/AppDataProvider";
+import { ApiError } from "@/lib/api";
 import * as authService from "@/services/auth.service";
 import {
   FieldErrors,
@@ -19,7 +20,7 @@ type Field = "nombre" | "email" | "departamento" | "password";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { updateTeacher } = useAppData();
+  const { startSession } = useAppData();
   const [values, setValues] = useState({ nombre: "", email: "", departamento: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -48,10 +49,10 @@ export default function RegisterPage() {
         departamento: values.departamento.trim(),
         password: values.password,
       });
-      await updateTeacher({ nombre: session.nombre, correo: session.email, departamento: values.departamento.trim() });
+      startSession(session);
       router.push("/panel");
-    } catch {
-      setSubmitError("No pudimos crear tu cuenta. Inténtalo de nuevo.");
+    } catch (err) {
+      setSubmitError(err instanceof ApiError ? err.message : "No pudimos crear tu cuenta. Inténtalo de nuevo.");
       setLoading(false);
     }
   };

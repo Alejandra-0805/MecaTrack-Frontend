@@ -14,7 +14,8 @@ import StatCard from "@/components/ui/StatCard";
 import Toast, { useToast } from "@/components/ui/Toast";
 import HorizontalBarChart from "@/components/charts/HorizontalBarChart";
 import AlertsTrendChart from "@/components/charts/AlertsTrendChart";
-import { buildRiskRows, buildRiskSummary } from "@/utils/analytics";
+import type { Student, RiskLevel } from "@/interfaces/student.interface";
+import { buildRiskRows, buildRiskSummary, mainRiskFactor } from "@/utils/analytics";
 import { CRITICAL_ATTENDANCE, PASSING_GRADE, formatAverage } from "@/utils/academic";
 import { downloadCsv } from "@/utils/export";
 
@@ -26,11 +27,16 @@ const FILTERS: { value: Level; label: string }[] = [
 ];
 
 export default function IndicadoresPage() {
-  const { loading, activeCourse } = useAppData();
+  const { loading: initialLoading, courseLoading, activeCourse, sendAlert, registerReport } = useAppData();
+  const loading = initialLoading || courseLoading;
+  const [sendingId, setSendingId] = useState<number | null>(null);
   const [level, setLevel] = useState<Level>("todos");
   const { toast, show, hide } = useToast();
 
-  const summary = useMemo(() => buildRiskSummary(activeCourse?.students ?? []), [activeCourse]);
+  const summary = useMemo(
+    () => activeCourse?.riesgoPrecalculado ?? buildRiskSummary(activeCourse?.students ?? []),
+    [activeCourse],
+  );
   const list = useMemo(() => summary.requierenAtencion.filter((r) => level === "todos" || r.riesgo === level), [summary, level]);
 
   const exportReport = () => {
@@ -41,6 +47,20 @@ export default function IndicadoresPage() {
       ...rows.map((r) => [r.student.matricula, r.student.nombre, r.riesgo, r.promedio === null ? null : Math.round(r.promedio), r.student.asistencia, r.reprobadas]),
     ]);
     show("Reporte exportado como CSV.");
+    // Deja constancia en el servidor; si falla, el archivo ya se descargó.
+    registerReport(null, "Indicadores de riesgo (CSV)").catch(() => undefined);
+  };
+
+  const alertStudent = async (student: Student, nivel: RiskLevel) => {
+    setSendingId(student.idInscripcion);
+    try {
+      await sendAlert(student, { nivel, factor: mainRiskFactor(student) });
+      show(`Alerta enviada para ${student.nombre}.`);
+    } catch (err) {
+      show(err instanceof Error ? err.message : "No se pudo enviar la alerta.", "error");
+    } finally {
+      setSendingId(null);
+    }
   };
 
   return (
@@ -92,7 +112,7 @@ export default function IndicadoresPage() {
             ) : (
               <ul className="divide-y divide-line/70 border-t border-line">
                 {list.map(({ student, riesgo, promedio, reprobadas }) => (
-                  <li key={student.matricula} className="flex flex-col gap-4 px-5 py-4 sm:px-6 lg:flex-row lg:items-center">
+                  <li key={student.idInscripcion} className="flex flex-col gap-4 px-5 py-4 sm:px-6 lg:flex-row lg:items-center">
                     <div className="flex min-w-0 flex-1 items-center gap-3.5">
                       <Avatar name={student.nombre} size="sm" className="!bg-slate-100 !text-slate-600" />
                       <div className="min-w-0">
@@ -110,8 +130,8 @@ export default function IndicadoresPage() {
                         <div><dd className="text-[15px] font-extrabold text-ink">{reprobadas}</dd><dt className="text-[10px] text-slate-500">Reprobadas</dt></div>
                       </dl>
                       <div className="flex gap-2">
-                        <Button variant="secondary" size="sm" onClick={() => show(`Alerta registrada para ${student.nombre}. (Simulado: aún no hay backend.)`)}>Enviar alerta</Button>
-                        <Link href={`/alumnos/${student.matricula}`} className="inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-xs font-bold text-white shadow-brand hover:bg-brand-dark">Ver ficha</Link>
+                        <Button variant="secondary" size="sm" loading={sendingId === student.idInscripcion} onClick={() => alertStudent(student, riesgo)}>Enviar alerta</Button>
+                        <Link href={`/alumnos/${student.idInscripcion}`} className="inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-xs font-bold text-white shadow-brand hover:bg-brand-dark">Ver ficha</Link>
                       </div>
                     </div>
                   </li>

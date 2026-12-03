@@ -1,6 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
+import LogoutButton from "@/components/LogoutButton";
 import { BookOpen, LogOut, Pencil, ShieldCheck } from "lucide-react";
 import { useAppData } from "@/components/providers/AppDataProvider";
 import PageHeader from "@/components/ui/PageHeader";
@@ -60,8 +60,8 @@ export default function PerfilPage() {
       await updateTeacher({ nombre: values.nombre.trim(), correo: values.correo.trim(), departamento: values.departamento.trim() });
       setEditing(false);
       show("Perfil actualizado.");
-    } catch {
-      show("No se pudo guardar el perfil. Inténtalo de nuevo.", "error");
+    } catch (err) {
+      show(err instanceof Error ? err.message : "No se pudo guardar el perfil. Inténtalo de nuevo.", "error");
     } finally {
       setSaving(false);
     }
@@ -70,7 +70,7 @@ export default function PerfilPage() {
   const totalAlumnos = teacher.carga.reduce((s, c) => s + c.alumnos, 0);
   const stats = [
     { label: "Materias asignadas", value: teacher.carga.length, caption: "Periodo actual" },
-    { label: "Alumnos atendidos", value: totalAlumnos, caption: `En ${teacher.carga.length === 3 ? "tres" : teacher.carga.length} grupos` },
+    { label: "Alumnos atendidos", value: totalAlumnos, caption: `En ${teacher.carga.length} ${teacher.carga.length === 1 ? "grupo" : "grupos"}` },
     { label: "Alertas abiertas", value: teacher.alertasAbiertas, caption: "Pendientes de seguimiento" },
   ];
 
@@ -88,12 +88,14 @@ export default function PerfilPage() {
           <Avatar name={teacher.nombre.replace(/^(Dr\.|Dra\.|Mtro\.|Mtra\.|Ing\.)\s*/i, "")} size="xl" />
           <h2 className="mt-4 text-lg font-extrabold tracking-tight text-ink">{teacher.nombre}</h2>
           <p className="mt-1 text-[13px] text-slate-500">{teacher.rol} · {teacher.carrera}</p>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700">
-            <ShieldCheck size={13} /> Cuenta institucional verificada
-          </span>
-          <Link href="/login" className="mt-6 inline-flex items-center gap-2 text-[13px] font-bold text-slate-500 hover:text-ink md:hidden">
+          {teacher.cuentaVerificada && (
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700">
+              <ShieldCheck size={13} /> Cuenta institucional verificada
+            </span>
+          )}
+          <LogoutButton className="mt-6 inline-flex items-center gap-2 text-[13px] font-bold text-slate-500 hover:text-ink md:hidden">
             <LogOut size={15} /> Cerrar sesión
-          </Link>
+          </LogoutButton>
         </Card>
 
         <Card
@@ -140,7 +142,7 @@ export default function PerfilPage() {
         ))}
       </section>
 
-      <Card title="Carga académica actual" subtitle="Enero – Mayo 2026" action={<span className="text-xs font-bold text-slate-500">{teacher.carga.length} materias</span>}>
+      <Card title="Carga académica actual" subtitle={teacher.periodoActivo} action={<span className="text-xs font-bold text-slate-500">{teacher.carga.length} materias</span>}>
         <ul className="grid gap-4 md:grid-cols-3">
           {teacher.carga.map((c) => (
             <li key={c.materia} className="flex items-start gap-3 rounded-xl bg-surface p-4">

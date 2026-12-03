@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Filter, Search, Upload, UserPlus, Users } from "lucide-react";
+import { Filter, FolderPlus, Search, Upload, UserPlus, Users } from "lucide-react";
 import { useAppData } from "@/components/providers/AppDataProvider";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -9,6 +9,7 @@ import FilterPills from "@/components/ui/FilterPills";
 import Toast, { useToast } from "@/components/ui/Toast";
 import StudentsTable from "@/components/features/students/StudentsTable";
 import StudentFormModal from "@/components/features/students/StudentFormModal";
+import CourseFormModal from "@/components/features/students/CourseFormModal";
 import ImportModal from "@/components/features/import/ImportModal";
 import { StudentFilter, useStudentFilter } from "@/hooks/useStudentFilter";
 import type { Student } from "@/interfaces/student.interface";
@@ -22,12 +23,14 @@ const FILTERS: { value: StudentFilter; label: string }[] = [
 ];
 
 export default function AlumnosPage() {
-  const { loading, activeCourse } = useAppData();
+  const { loading: initialLoading, courseLoading, loadError, activeCourse } = useAppData();
+  const loading = initialLoading || courseLoading;
   const rows = useMemo(() => buildRiskRows(activeCourse?.students ?? []), [activeCourse]);
   const { query, setQuery, filter, setFilter, filtered } = useStudentFilter(rows);
 
   const [showImport, setShowImport] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [showCourse, setShowCourse] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
   const [updatedAt] = useState(() => new Date());
   const { toast, show, hide } = useToast();
@@ -44,6 +47,7 @@ export default function AlumnosPage() {
         description="Administra calificaciones, asistencia y seguimiento individual."
         actions={
           <>
+            <Button variant="secondary" onClick={() => setShowCourse(true)}><FolderPlus size={15} /> Nuevo grupo</Button>
             <Button variant="secondary" onClick={() => setShowImport(true)}><Upload size={15} /> Importar</Button>
             <Button onClick={openNew} disabled={!activeCourse}><UserPlus size={15} /> Nuevo alumno</Button>
           </>
@@ -71,12 +75,21 @@ export default function AlumnosPage() {
 
         {loading ? (
           <p role="status" className="py-16 text-center text-sm text-slate-500">Cargando alumnos…</p>
-        ) : !activeCourse || rows.length === 0 ? (
+        ) : loadError && !activeCourse ? (
+          <EmptyState icon={<Users size={22} />} title="No pudimos cargar los alumnos" description={loadError} />
+        ) : !activeCourse ? (
+          <EmptyState
+            icon={<Users size={22} />}
+            title="Todavía no tienes materias"
+            description="Crea tu primera materia y grupo, o importa el acta de calificaciones: si la materia del archivo no existe, se crea sola."
+            action={<Button onClick={() => setShowCourse(true)}><FolderPlus size={15} /> Nueva materia / grupo</Button>}
+          />
+        ) : rows.length === 0 ? (
           <EmptyState
             icon={<Users size={22} />}
             title="Todavía no hay alumnos"
-            description="Agrega alumnos manualmente o importa el acta de calificaciones."
-            action={<Button onClick={openNew} disabled={!activeCourse}><UserPlus size={15} /> Nuevo alumno</Button>}
+            description={`Agrega alumnos a ${activeCourse.materia} · ${activeCourse.grupo} o importa el acta de calificaciones.`}
+            action={<Button onClick={openNew}><UserPlus size={15} /> Nuevo alumno</Button>}
           />
         ) : filtered.length === 0 ? (
           <EmptyState
@@ -98,6 +111,7 @@ export default function AlumnosPage() {
       </section>
 
       <StudentFormModal open={showForm} onClose={() => setShowForm(false)} student={editing} onSaved={(m) => show(m)} />
+      <CourseFormModal open={showCourse} onClose={() => setShowCourse(false)} onSaved={(m) => show(m)} />
       <ImportModal open={showImport} onClose={() => setShowImport(false)} />
       <Toast toast={toast} onClose={hide} />
     </>

@@ -4,7 +4,8 @@ import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useAppData } from "@/components/providers/AppDataProvider";
-import type { Student } from "@/interfaces/student.interface";
+import type { Student, StudentInput } from "@/interfaces/student.interface";
+import { USE_MOCKS } from "@/lib/config";
 import {
   FieldErrors,
   hasErrors,
@@ -19,7 +20,7 @@ type Field = "matricula" | "nombre" | "u1" | "u2" | "u3" | "asistencia";
 interface StudentFormModalProps {
   open: boolean;
   onClose: () => void;
-  
+  /** Si se pasa un alumno, el modal funciona en modo edición. */
   student?: Student | null;
   onSaved: (message: string) => void;
 }
@@ -27,16 +28,23 @@ interface StudentFormModalProps {
 const str = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
 const num = (s: string) => (s.trim() === "" ? null : Number(s));
 
+/** En modo API, una unidad ya capturada no se puede dejar vacía: el servidor no la borra y el promedio quedaría mal. */
+const keepCaptured = (value: string, previous: number | null | undefined) =>
+  !USE_MOCKS && previous !== null && previous !== undefined && value.trim() === ""
+    ? "Ya estaba capturada."
+    : undefined;
+
 export default function StudentFormModal({ open, onClose, student, onSaved }: StudentFormModalProps) {
   const { activeCourse, addStudent, updateStudent } = useAppData();
   const editing = !!student;
+  // En modo API, el servidor solo permite cambiar calificaciones y asistencia.
+  const identityLocked = editing && !USE_MOCKS;
 
   const [values, setValues] = useState({ matricula: "", nombre: "", u1: "", u2: "", u3: "", asistencia: "" });
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  
   useEffect(() => {
     if (!open) return;
     setValues({
@@ -60,17 +68,20 @@ export default function StudentFormModal({ open, onClose, student, onSaved }: St
     const found: FieldErrors<Field> = {
       matricula: validateMatricula(values.matricula),
       nombre: validateRequired(values.nombre, "El nombre"),
-      u1: validateGrade(values.u1),
-      u2: validateGrade(values.u2),
-      u3: validateGrade(values.u3),
+      u1: keepCaptured(values.u1, student?.unidades[0]) ?? validateGrade(values.u1),
+      u2: keepCaptured(values.u2, student?.unidades[1]) ?? validateGrade(values.u2),
+      u3: keepCaptured(values.u3, student?.unidades[2]) ?? validateGrade(values.u3),
       asistencia: validateAttendance(values.asistencia),
     };
     setErrors(found);
     setSubmitError(null);
     if (hasErrors(found)) return;
+    if (!USE_MOCKS && [values.u1, values.u2, values.u3].every((v) => v.trim() === "")) {
+      setSubmitError("Captura al menos una calificación: sin ninguna, el servidor guarda promedio 0.");
+      return;
+    }
 
-    const next: Student = {
-      ...(student ?? {}),
+    const input: StudentInput = {
       matricula: values.matricula.trim(),
       nombre: values.nombre.trim().replace(/\s+/g, " "),
       unidades: [num(values.u1), num(values.u2), num(values.u3)],
@@ -79,9 +90,9 @@ export default function StudentFormModal({ open, onClose, student, onSaved }: St
 
     setSaving(true);
     try {
-      if (editing && student) await updateStudent(student.matricula, next);
-      else await addStudent(next);
-      onSaved(editing ? "Cambios guardados." : `Alumno ${next.nombre} agregado.`);
+      if (editing && student) await updateStudent(student, input);
+      else await addStudent(input);
+      onSaved(editing ? "Cambios guardados." : `Alumno ${input.nombre} agregado.`);
       onClose();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "No se pudo guardar. Inténtalo de nuevo.");
@@ -99,8 +110,8 @@ export default function StudentFormModal({ open, onClose, student, onSaved }: St
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Matrícula" placeholder="Ej. 261075" inputMode="numeric" value={values.matricula} onChange={set("matricula")} error={errors.matricula} />
-          <Input label="Nombre completo" placeholder="Nombre y apellidos" value={values.nombre} onChange={set("nombre")} error={errors.nombre} />
+          <Input label="Matrícula" placeholder="Ej. 261075" inputMode="numeric" value={values.matricula} onChange={set("matricula")} error={errors.matricula} disabled={identityLocked} />
+          <Input label="Nombre completo" placeholder="Nombre y apellidos" value={values.nombre} onChange={set("nombre")} error={errors.nombre} disabled={identityLocked} />
         </div>
         <Input label="Materia asignada" value={activeCourse?.materia ?? ""} disabled readOnly />
 
@@ -110,7 +121,7 @@ export default function StudentFormModal({ open, onClose, student, onSaved }: St
           <Input label="Unidad 2" type="number" inputMode="decimal" placeholder="80" min={10} max={100} value={values.u2} onChange={set("u2")} error={errors.u2} />
           <Input label="Unidad 3" type="number" inputMode="decimal" placeholder="80" min={10} max={100} value={values.u3} onChange={set("u3")} error={errors.u3} />
         </div>
-        <Input label="Asistencia (%)" type="number" inputMode="decimal" placeholder="90" min={0} max={100} value={values.asistencia} onChange={set("asistencia")} error={errors.asistencia} />
+        <Input label="Asistencia (%)" type="number" inputMode="decimal" placeholder="Opcional" min={0} max={100} value={values.asistencia} onChange={set("asistencia")} error={errors.asistencia} />
 
         {submitError && (
           <p role="alert" className="rounded-xl bg-brand-tint px-4 py-3 text-[13px] font-medium text-bad">

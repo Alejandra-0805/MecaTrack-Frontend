@@ -7,6 +7,8 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import type { UserRole } from "@/interfaces/auth.interface";
+import { useAppData } from "@/components/providers/AppDataProvider";
+import { ApiError } from "@/lib/api";
 import * as authService from "@/services/auth.service";
 import { FieldErrors, hasErrors, validateEmail, validatePassword } from "@/utils/validators";
 
@@ -14,6 +16,7 @@ type Field = "email" | "password";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { startSession } = useAppData();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("Docente");
@@ -30,10 +33,11 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      await authService.login({ email: email.trim(), password, role });
+      const session = await authService.login({ email: email.trim(), password, role });
+      startSession(session);
       router.push("/panel");
-    } catch {
-      setSubmitError("No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo.");
+    } catch (err) {
+      setSubmitError(err instanceof ApiError ? err.message : "No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo.");
       setLoading(false);
     }
   };

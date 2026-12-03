@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import LogoutButton from "@/components/LogoutButton";
 import { ChartColumn, FileSpreadsheet, GraduationCap, LayoutGrid, LogOut, User, Users } from "lucide-react";
 
 export const NAV = [
@@ -34,12 +35,12 @@ export default function AppSidebar() {
 
   return (
     <>
-      {}
-      <aside className="sticky top-0 print:hidden hidden h-screen w-64 flex-shrink-0 flex-col border-r border-line bg-white px-4 py-5 md:flex">
+      {/* Escritorio / tablet */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white px-4 py-5 print:hidden md:flex">
         <BrandMark className="px-2" />
 
         <p className="mb-3 mt-9 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Gestión académica</p>
-        <nav className="flex-1 space-y-1" aria-label="Principal">
+        <nav className="flex-1 space-y-1 overflow-y-auto" aria-label="Principal">
           {NAV.map(({ href, icon: Icon, label }) => {
             const active = isActive(pathname, href);
             return (
@@ -58,15 +59,12 @@ export default function AppSidebar() {
           })}
         </nav>
 
-        <Link
-          href="/login"
-          className="flex h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink"
-        >
+        <LogoutButton className="flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-left text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink">
           <LogOut size={18} /> Cerrar sesión
-        </Link>
+        </LogoutButton>
       </aside>
 
-      {}
+      {/* Móvil: barra inferior (mismo patrón que el proyecto anterior) */}
       <nav
         aria-label="Principal"
         className="safe-bottom print:hidden fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-white/95 px-1 pt-1.5 backdrop-blur md:hidden"

@@ -14,6 +14,7 @@ export interface RegisterPayload {
 }
 
 export interface AuthSession {
+  idUsuario: number;
   nombre: string;
   email: string;
   role: UserRole;

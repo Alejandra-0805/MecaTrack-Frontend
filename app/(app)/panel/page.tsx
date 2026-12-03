@@ -22,7 +22,7 @@ import { percent } from "@/utils/formatters";
 const DOT = { bad: "bg-bad", warn: "bg-warn", ok: "bg-ok" } as const;
 
 export default function PanelPage() {
-  const { loading, activeCourse, courses, setActiveCourseId } = useAppData();
+  const { loading, courseLoading, loadError, activeCourse, courses, setActiveCourseId } = useAppData();
   const [showImport, setShowImport] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const { toast, show, hide } = useToast();
@@ -43,11 +43,22 @@ export default function PanelPage() {
     />
   );
 
-  if (loading) {
+  if (loading || (activeCourse && courseLoading)) {
     return (
       <>
         {header}
         <p role="status" className="py-24 text-center text-sm text-slate-500">Cargando tu panel…</p>
+      </>
+    );
+  }
+
+  if (loadError && !activeCourse) {
+    return (
+      <>
+        {header}
+        <Card>
+          <EmptyState icon={<CircleAlert size={22} />} title="No pudimos cargar tus datos" description={loadError} />
+        </Card>
       </>
     );
   }
@@ -69,7 +80,7 @@ export default function PanelPage() {
     );
   }
 
-  
+  // Filtros enlazados: materia → grupo → periodo
   const uniq = (xs: string[]) => Array.from(new Set(xs));
   const sameMateria = courses.filter((c) => c.materia === activeCourse.materia);
   const sameGrupo = sameMateria.filter((c) => c.grupo === activeCourse.grupo);
@@ -123,9 +134,9 @@ export default function PanelPage() {
           <div className="flex min-h-[250px] items-center justify-center">
             <StatusDonut
               total={total}
-              enRegla={Math.max(0, total - summary.enRiesgo - summary.reprobados)}
-              enRiesgo={summary.enRiesgo}
-              reprobados={summary.reprobados}
+              enRegla={summary.estatus.enRegla}
+              enRiesgo={summary.estatus.enRiesgo}
+              reprobados={summary.estatus.reprobados}
             />
           </div>
         </Card>
@@ -149,7 +160,7 @@ export default function PanelPage() {
           subtitle="Seguimiento sugerido para esta semana"
           action={
             summary.pendientes > 0 ? (
-              <span className="rounded-full bg-brand-tint px-2.5 py-1 text-[10px] font-bold text-brand">
+              <span className="whitespace-nowrap rounded-full bg-brand-tint px-2.5 py-1 text-[10px] font-bold text-brand">
                 {summary.pendientes} pendientes
               </span>
             ) : null

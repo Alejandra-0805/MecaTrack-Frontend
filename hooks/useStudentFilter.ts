@@ -4,7 +4,7 @@ import { normalizeText } from "@/utils/formatters";
 
 export type StudentFilter = "todos" | "riesgo" | "aprobados";
 
-
+/** Búsqueda por nombre/matrícula + filtro de estatus (En riesgo = riesgo alto, Aprobados = riesgo bajo, como en el PDF). */
 export function useStudentFilter(rows: RiskRow[]) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StudentFilter>("todos");

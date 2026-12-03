@@ -10,7 +10,7 @@ export const CHART = {
 
 export const AXIS_TICK = { fill: CHART.axis, fontSize: 11 } as const;
 
-
+/** Divide una etiqueta larga en líneas cortas para ejes categóricos. */
 export function wrapLabel(label: string, maxChars = 13): string[] {
   const lines: string[] = [];
   let current = "";
@@ -26,7 +26,7 @@ export function wrapLabel(label: string, maxChars = 13): string[] {
   return lines;
 }
 
-
+/** Máximo "redondo" divisible en 4 tramos iguales (p. ej. 25 → 28, 3 → 4). */
 export function niceMax(value: number, minimum = 4): number {
   return Math.max(minimum, Math.ceil(value / 4) * 4);
 }

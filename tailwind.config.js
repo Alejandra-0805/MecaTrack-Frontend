@@ -1,4 +1,4 @@
-
+/** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
@@ -7,17 +7,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        
+        // Paleta MecaTrack (muestreada de ESTADIA_MecaTrack_v2.pdf)
         brand: {
           DEFAULT: "#C20008",
           dark: "#A30007",
-          soft: "#FFE4E4", 
-          tint: "#FEF2F2", 
+          soft: "#FFE4E4", // avatar / fondos suaves
+          tint: "#FEF2F2", // tiles y alertas
         },
-        surface: "#F9FAFC", 
-        ink: "#0B0B1E", 
-        line: "#E5E7EB", 
-        segment: "#E8ECF5", 
+        surface: "#F9FAFC", // fondo de página
+        ink: "#0B0B1E", // texto principal
+        line: "#E5E7EB", // bordes
+        segment: "#E8ECF5", // fondo de pestañas segmentadas
         ok: "#10B981",
         warn: "#F59E0B",
         bad: "#DC2626",

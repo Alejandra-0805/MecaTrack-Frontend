@@ -1,17 +1,7 @@
-import type { Teacher } from "@/interfaces/teacher.interface";
-import { DEMO_TEACHER } from "@/mocks/teacher.mock";
-import { clone, delay } from "@/utils/async";
+import { USE_MOCKS } from "@/lib/config";
+import * as apiProfile from "./api/profile";
+import * as mockProfile from "./mock/profile";
 
-
-let teacher: Teacher = clone(DEMO_TEACHER);
-
-export async function getTeacher(): Promise<Teacher> {
-  await delay(250);
-  return clone(teacher);
-}
-
-export async function updateTeacher(patch: Partial<Teacher>): Promise<Teacher> {
-  await delay();
-  teacher = { ...teacher, ...patch };
-  return clone(teacher);
-}
+const impl = USE_MOCKS ? mockProfile : apiProfile;
+export const getTeacher = impl.getTeacher;
+export const updateTeacher = impl.updateTeacher;
