@@ -1,9 +1,9 @@
 const DEV_DEFAULT = "http://localhost:8080";
-const RAW_BASE = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "production" ? "" : DEV_DEFAULT);
+const PROD_DEFAULT = "https://mecatrackbackend-production.up.railway.app";
+const RAW_BASE = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "production" ? PROD_DEFAULT : DEV_DEFAULT);
 export const API_BASE_URL = RAW_BASE.replace(/\/+$/, "");
 
-const DEFAULT_TIMEOUT_MS = 15_000;
-
+const DEFAULT_TIMEOUT_MS = 30_000;
 export interface BackendErrorBody {
   status: number;
   error: string;
