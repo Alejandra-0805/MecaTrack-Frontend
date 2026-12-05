@@ -1,5 +1,5 @@
 const DEV_DEFAULT = "http://localhost:8080";
-const PROD_DEFAULT = "https://mecatrack-frontend-production-bbb1a909.up.railway.app";
+const PROD_DEFAULT = "https://mecatrackbackend-production.up.railway.app";
 const RAW_BASE = process.env.NODE_ENV === "production" ? PROD_DEFAULT : (process.env.NEXT_PUBLIC_API_URL || DEV_DEFAULT);
 export const API_BASE_URL = RAW_BASE.replace(/\/+$/, "");
 
